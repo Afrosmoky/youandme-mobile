@@ -15,9 +15,11 @@ import { useToast } from './Toast';
 import { Theme, useTheme, withGlowRoom } from '../theme';
 import { pl } from '../i18n/pl';
 
-// Where the shared card points. Same landing page the referral share uses; the
-// two say different things about the same app.
-const SHARE_URL = 'https://jaity.app';
+// Where the shared card points. The same /get page the app recommendation uses,
+// which sends each phone to its own store; `s` tells the two shares apart. The
+// preview's footer (pl.shareQuestion.previewFooter) stays the bare domain: it
+// is a signature on the card, not the link.
+const SHARE_URL = 'https://jaity.app/get?s=pytanie';
 
 type Props = {
   visible: boolean;

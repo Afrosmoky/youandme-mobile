@@ -5,12 +5,14 @@ import { claimShareReward } from '../api/share';
 import { pl } from '../i18n/pl';
 import { queryKeys } from './queryKeys';
 
-// P5 share target. Landing page placeholder until store links exist (P12). The
-// URL is embedded in the message rather than passed as Share's separate `url`:
+// P5 share target: jaity.app/get sends each phone to its own store, and `s`
+// tells the site which share brought the visitor (polecenie = recommending the
+// app; a shared question uses pytanie, see ShareQuestionModal). The URL is
+// embedded in the message rather than passed as Share's separate `url`:
 // some iOS targets (e.g. Reminders) take only the message and drop `url`, and
 // the app link is the whole point of the share. We accept losing the iOS
 // rich-preview (irrelevant in MVP) to guarantee the link always travels.
-const SHARE_URL = 'https://jaity.app';
+const SHARE_URL = 'https://jaity.app/get?s=polecenie';
 
 /**
  * Telling somebody about the app, and being thanked for it.

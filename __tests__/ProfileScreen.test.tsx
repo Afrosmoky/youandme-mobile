@@ -398,7 +398,7 @@ describe('ProfileScreen', () => {
 
     await waitFor(() =>
       expect(shareSpy).toHaveBeenCalledWith({
-        message: `${pl.share.message} https://jaity.app`,
+        message: `${pl.share.message} https://jaity.app/get?s=polecenie`,
       }),
     );
     await waitFor(() => expect(claimShareReward).toHaveBeenCalled());

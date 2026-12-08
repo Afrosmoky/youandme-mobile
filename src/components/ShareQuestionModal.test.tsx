@@ -45,7 +45,7 @@ describe('ShareQuestionModal', () => {
     const {message} = share.mock.calls[0][0] as {message: string};
     expect(message).toContain(QUESTION);
     expect(message).toContain(pl.shareQuestion.previewInvite);
-    expect(message).toContain('jaity.app');
+    expect(message).toContain('https://jaity.app/get?s=pytanie');
     share.mockRestore();
   });
 
