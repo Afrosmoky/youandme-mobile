@@ -165,13 +165,6 @@ jest.mock('@react-native-firebase/messaging', () => ({
   },
 }));
 
-// react-native-store-review: native TurboModule wrapping SKStoreReviewController
-// / AppStore.requestReview (iOS) and the Play In-App Review API (Android).
-// Default to a no-op; tests that assert the prompt read the mocked calls.
-jest.mock('react-native-store-review', () => ({
-  requestReview: jest.fn(),
-}));
-
 // react-native-google-mobile-ads: native AdMob SDK. `createForAdRequest`
 // returns a controllable fake — src/ads/rewardedAd.test.ts drives its event
 // listeners to simulate reward / dismissal / no-fill.

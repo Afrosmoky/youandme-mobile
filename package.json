@@ -32,7 +32,6 @@
     "react-native-keychain": "^10.0.0",
     "react-native-safe-area-context": "^5.5.2",
     "react-native-screens": "^4.25.2",
-    "react-native-store-review": "^0.5.0",
     "react-native-svg": "15.15.5",
     "zod": "^4.4.3"
   },
