@@ -24,6 +24,7 @@ import { queryClient } from './src/queries/queryClient';
 import { ToastProvider } from './src/components/Toast';
 import { ThemeProvider, darkTheme } from './src/theme';
 import { navigationTheme } from './src/navigation/navigationTheme';
+import { AD_REWARD_ENABLED } from './src/config/features';
 
 // RN has no window-focus event; drive TanStack's focus signal from AppState so
 // focus-refetch queries (the daily card) refresh when returning from background.
@@ -37,11 +38,20 @@ focusManager.setEventListener(handleFocus => {
 // AdMob has to be initialized once before any ad loads. Done at module scope
 // rather than in an effect so it is not tied to a render, and fire-and-forget
 // because nothing in P6 waits on the adapter statuses (no mediation).
-mobileAds()
-  .initialize()
-  .catch(() => {
-    // Ads simply stay unavailable; the rest of the app does not depend on them.
-  });
+//
+// Only when ads are on. With AD_REWARD_ENABLED off no ad can load, the store
+// listings declare no ads, and the AD_ID permission is stripped from the
+// Android manifest — starting the SDK would be talking to an ad network for
+// nothing. On Android the SDK's own MobileAdsInitProvider still starts natively
+// before JS; that one stays, as it costs no requests and keeps turning ads on a
+// one-line change here.
+if (AD_REWARD_ENABLED) {
+  mobileAds()
+    .initialize()
+    .catch(() => {
+      // Ads simply stay unavailable; the rest of the app does not depend on them.
+    });
+}
 
 function App() {
   // P9 push wiring, foreground half. The background half is registered in
