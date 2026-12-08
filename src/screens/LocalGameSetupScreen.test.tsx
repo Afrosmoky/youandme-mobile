@@ -2,7 +2,6 @@ import React from 'react';
 import axios from 'axios';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Alert, Share, type AlertButton } from 'react-native';
-import * as StoreReview from 'react-native-store-review';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderWithQueryClient } from '../test/renderWithQueryClient';
 import { LocalGameSetupScreen } from './LocalGameSetupScreen';
@@ -313,7 +312,9 @@ describe('LocalGameSetupScreen — an exhausted deck', () => {
   // 3D. The funnel used to end at the deck, which answers what can be unlocked
   // but not how to afford it. These two have existed since P5 and P6 and had no
   // way in from the moment a couple actually wants them.
-  test('the paywall offers the two ways to earn a credit', async () => {
+  // Sharing only: rating earns nothing and has no place in the funnel, where it
+  // would read as one more way to pay for cards.
+  test('the paywall offers sharing to earn a credit, and no rating', async () => {
     exhausted('locked_available', 12);
     renderScreen();
 
@@ -322,7 +323,7 @@ describe('LocalGameSetupScreen — an exhausted deck', () => {
     expect(
       await screen.findByTestId('local-game-exhaustion-share'),
     ).toBeOnTheScreen();
-    expect(screen.getByTestId('local-game-exhaustion-rate')).toBeOnTheScreen();
+    expect(screen.queryByTestId('local-game-exhaustion-rate')).toBeNull();
   });
 
   // Nothing left to unlock means nothing to earn credits FOR — the same reason
@@ -339,10 +340,10 @@ describe('LocalGameSetupScreen — an exhausted deck', () => {
     expect(screen.queryByTestId('local-game-exhaustion-share')).toBeNull();
   });
 
-  // Existing paths, reached from a new place — so what these prove is the
-  // wiring, not the behaviour. Both handlers were lifted out of ProfileScreen
+  // An existing path, reached from a new place — so what this proves is the
+  // wiring, not the behaviour. The handler was lifted out of ProfileScreen
   // unchanged in phase I precisely so this commit could be only a wiring.
-  test('the earn buttons reach the real share sheet and review prompt', async () => {
+  test('the earn button reaches the real share sheet', async () => {
     const share = jest
       .spyOn(Share, 'share')
       .mockResolvedValue({ action: Share.dismissedAction } as never);
@@ -352,11 +353,6 @@ describe('LocalGameSetupScreen — an exhausted deck', () => {
     fireEvent.press(await screen.findByTestId('local-game-start'));
     fireEvent.press(await screen.findByTestId('local-game-exhaustion-share'));
     await waitFor(() => expect(share).toHaveBeenCalled());
-
-    fireEvent.press(screen.getByTestId('local-game-exhaustion-rate'));
-    await waitFor(() =>
-      expect(jest.mocked(StoreReview.requestReview)).toHaveBeenCalled(),
-    );
     share.mockRestore();
   });
 

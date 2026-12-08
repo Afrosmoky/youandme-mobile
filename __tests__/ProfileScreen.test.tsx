@@ -1,5 +1,5 @@
 import React from 'react';
-import {Alert, Share} from 'react-native';
+import {Alert, Linking, Platform, Share} from 'react-native';
 import axios from 'axios';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {fireEvent, screen, waitFor} from '@testing-library/react-native';
@@ -11,9 +11,11 @@ import {
   resendVerificationEmail,
   updateMe,
 } from '../src/api/profile';
-import * as StoreReview from 'react-native-store-review';
 import {claimShareReward} from '../src/api/share';
-import {claimRatingReward} from '../src/api/rating';
+import {
+  APP_STORE_REVIEW_URL,
+  PLAY_STORE_MARKET_URL,
+} from '../src/config/store';
 import {useAuth} from '../src/auth/AuthContext';
 import {
   AppleSheetCancelledError,
@@ -31,7 +33,6 @@ jest.mock('../src/api/profile', () => ({
   changePassword: jest.fn(),
 }));
 jest.mock('../src/api/share', () => ({claimShareReward: jest.fn()}));
-jest.mock('../src/api/rating', () => ({claimRatingReward: jest.fn()}));
 jest.mock('../src/auth/AuthContext', () => ({useAuth: jest.fn()}));
 // The Apple/email decision and the DELETE itself are covered in
 // accountDeletion.test.ts; here only what the screen and the hook do with the
@@ -415,48 +416,25 @@ describe('ProfileScreen', () => {
     expect(claimShareReward).not.toHaveBeenCalled();
   });
 
-  test('rating asks for the native review prompt and claims the reward', async () => {
-    jest.mocked(claimRatingReward).mockResolvedValue({claimed: true});
+  // Rating earns nothing and lives apart from the earning block: a plain link
+  // to the store page, no claim, no thanks. The per-platform URLs themselves
+  // are pinned in src/config/store.test.ts.
+  test('rating opens the store page and claims nothing', async () => {
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
 
     renderWithQueryClient(<ProfileScreen {...makeProps()} />);
     fireEvent.press(await screen.findByTestId('profile-rate'));
 
-    await waitFor(() => expect(StoreReview.requestReview).toHaveBeenCalled());
-    await waitFor(() => expect(claimRatingReward).toHaveBeenCalled());
-    expect(Alert.alert).toHaveBeenCalledWith(
-      pl.appTitle,
-      pl.rating.thanksToast,
+    await waitFor(() => expect(openURL).toHaveBeenCalledTimes(1));
+    expect(openURL).toHaveBeenCalledWith(
+      Platform.OS === 'ios' ? APP_STORE_REVIEW_URL : PLAY_STORE_MARKET_URL,
     );
-  });
-
-  // The reward is for the gesture of asking: In-App Review reports nothing
-  // back, so a failing prompt must not withhold the claim.
-  test('claims the reward even when the native prompt throws', async () => {
-    jest.mocked(StoreReview.requestReview).mockImplementationOnce(() => {
-      throw new Error('StoreReview native module not available');
-    });
-    jest.mocked(claimRatingReward).mockResolvedValue({claimed: true});
-
-    renderWithQueryClient(<ProfileScreen {...makeProps()} />);
-    fireEvent.press(await screen.findByTestId('profile-rate'));
-
-    await waitFor(() => expect(claimRatingReward).toHaveBeenCalled());
-  });
-
-  test('a failing claim stays silent', async () => {
-    jest
-      .mocked(claimRatingReward)
-      .mockRejectedValueOnce(new Error('network'));
-
-    renderWithQueryClient(<ProfileScreen {...makeProps()} />);
-    fireEvent.press(await screen.findByTestId('profile-rate'));
-
-    await waitFor(() => expect(claimRatingReward).toHaveBeenCalled());
     expect(Alert.alert).not.toHaveBeenCalled();
   });
 
   // The rewarded ad moved to RewardsScreen in P7: the action and the credit it
-  // produces now sit on the same screen. Share and rating stay here.
+  // produces now sit on the same screen. Share and rating stay here — rating
+  // outside the earning block, which no longer carries it.
   test('no longer offers the rewarded ad', async () => {
     renderWithQueryClient(<ProfileScreen {...makeProps()} />);
     await screen.findByDisplayValue('ola_test');
@@ -464,6 +442,7 @@ describe('ProfileScreen', () => {
     expect(screen.queryByTestId('profile-watch-ad')).toBeNull();
     expect(screen.getByTestId('profile-share')).toBeOnTheScreen();
     expect(screen.getByTestId('profile-rate')).toBeOnTheScreen();
+    expect(screen.queryByTestId('profile-rate-gain')).toBeNull();
   });
 
   // P11. The alert this replaces was the last one of its kind. Scoped to the

@@ -132,7 +132,7 @@ describe('LocalGameSummaryScreen', () => {
   });
 
   // Every summary, not only a spent deck: the screen cannot tell which it is.
-  test('offers the ways to earn more cards under the two buttons', async () => {
+  test('offers sharing to earn more cards, and no rating', async () => {
     await saveLocalGameState(playedOut());
     renderScreen();
 
@@ -141,7 +141,7 @@ describe('LocalGameSummaryScreen', () => {
     expect(
       screen.getByTestId('local-game-summary-earn-share'),
     ).toBeOnTheScreen();
-    expect(screen.getByTestId('local-game-summary-earn-rate')).toBeOnTheScreen();
+    expect(screen.queryByTestId('local-game-summary-earn-rate')).toBeNull();
   });
 
   test('reports nothing — the cards went out as they were played', async () => {

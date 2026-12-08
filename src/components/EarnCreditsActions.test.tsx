@@ -75,7 +75,6 @@ const replay = (names: string[], call: NavigationCall): string[] => {
 const rewards = (overrides: Partial<Rewards> = {}): Rewards => ({
   credits: 0,
   shareRewardClaimed: false,
-  ratingRewardClaimed: false,
   ads: { remainingToday: 0, dailyCap: 0 },
   ...overrides,
 });
@@ -110,15 +109,23 @@ describe('EarnCreditsActions', () => {
     });
   });
 
-  test('says what each way of earning gives', async () => {
+  test('says what sharing gives', async () => {
     renderActions();
 
     expect(await screen.findByTestId('earn-share-gain')).toHaveTextContent(
       pl.earn.gain(5),
     );
-    expect(screen.getByTestId('earn-rate-gain')).toHaveTextContent(
-      pl.earn.gain(5),
-    );
+  });
+
+  // Rating is not a way of earning, and not even its button may stand here:
+  // next to "+5 kart" it reads as paid for, which both stores forbid.
+  test('offers no rating, with or without a number', async () => {
+    renderActions();
+
+    await screen.findByTestId('earn-share-gain');
+    expect(screen.queryByTestId('earn-rate')).toBeNull();
+    expect(screen.queryByTestId('earn-rate-gain')).toBeNull();
+    expect(screen.queryByText(pl.profile.rateApp)).toBeNull();
   });
 
   test('a reward already taken reads as taken', async () => {
@@ -130,9 +137,6 @@ describe('EarnCreditsActions', () => {
     expect(await screen.findByTestId('earn-share-gain')).toHaveTextContent(
       pl.earn.claimed,
     );
-    expect(screen.getByTestId('earn-rate-gain')).toHaveTextContent(
-      pl.earn.gain(5),
-    );
   });
 
   // Never a stand-in number: before the data arrives there is none.
@@ -142,7 +146,6 @@ describe('EarnCreditsActions', () => {
 
     expect(await screen.findByTestId('earn-share')).toBeOnTheScreen();
     expect(screen.queryByTestId('earn-share-gain')).toBeNull();
-    expect(screen.queryByTestId('earn-rate-gain')).toBeNull();
     expect(screen.queryByTestId('earn-unlock')).toBeNull();
   });
 
@@ -238,7 +241,6 @@ describe('EarnCreditsActions', () => {
       await new Promise(resolve => setTimeout(resolve, 0));
     });
     expect(screen.queryByTestId('earn-share-gain')).toBeNull();
-    expect(screen.queryByTestId('earn-rate-gain')).toBeNull();
     expect(screen.queryByTestId('earn-unlock')).toBeNull();
   });
 

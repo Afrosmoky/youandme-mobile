@@ -26,6 +26,8 @@ import { ErrorState } from '../components/ErrorState';
 import { SectionLabel } from '../components/SectionLabel';
 import { GoldButton } from '../components/GoldButton';
 import { EarnCreditsActions } from '../components/EarnCreditsActions';
+import { OutlineButton } from '../components/OutlineButton';
+import { openStoreReview } from '../config/store';
 import { savePartnerName } from '../storage/partnerName';
 import axios from 'axios';
 import { parseApiError, FieldErrors } from '../api/errors';
@@ -415,6 +417,16 @@ export function ProfileScreen({ navigation }: Props) {
 
       <EarnCreditsActions testID="profile" style={styles.shareButton} />
 
+      {/* Rating stands apart from the earning block above on purpose: next to
+          "+5 kart" it would read as paid for, and rewarding reviews breaks the
+          rules of both stores. Opens the store page, never a reward. */}
+      <OutlineButton
+        testID="profile-rate"
+        title={pl.profile.rateApp}
+        onPress={() => openStoreReview()}
+        style={styles.rateButton}
+      />
+
       <TouchableOpacity
         testID="profile-logout"
         style={styles.logout}
@@ -509,6 +521,9 @@ const createStyles = (theme: Theme) => {
       marginTop: spacing.xs,
     },
     shareButton: {
+      marginTop: spacing.xl,
+    },
+    rateButton: {
       marginTop: spacing.xl,
     },
     logout: {

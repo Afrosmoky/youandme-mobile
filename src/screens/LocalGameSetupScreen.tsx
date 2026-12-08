@@ -477,7 +477,7 @@ export function LocalGameSetupScreen({ navigation, route }: Props) {
           complete: {
             gold: true,
             // Nothing left to unlock, so nothing to earn credits FOR. Offering
-            // the two ways here would be selling a couple something that does
+            // a way to earn here would be selling a couple something that does
             // not exist — the same reason this branch has no CTA either.
             earn: false,
             // The one thing left to do with a deck played to the end.

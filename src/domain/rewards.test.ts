@@ -1,5 +1,4 @@
 import {
-  RATING_REWARD_CREDITS,
   SHARE_REWARD_CREDITS,
   UNLOCK_COST,
   creditsAsCards,
@@ -7,7 +6,7 @@ import {
 } from './rewards';
 import type { Deck, Rewards } from './types';
 
-// These three mirror private constants in youandme-api (paths in rewards.ts).
+// These two mirror private constants in youandme-api (paths in rewards.ts).
 // The backend has a test pinning the same values and pointing here. If this one
 // fails, the number changed on purpose on one side: change it on the other side
 // too, and both tests with it — the app is otherwise promising "+5 kart" for a
@@ -15,10 +14,6 @@ import type { Deck, Rewards } from './types';
 describe('reward values mirrored from the backend', () => {
   test('sharing gives 5 credits', () => {
     expect(SHARE_REWARD_CREDITS).toBe(5);
-  });
-
-  test('rating gives 5 credits', () => {
-    expect(RATING_REWARD_CREDITS).toBe(5);
   });
 
   test('unlocking a card costs 1 credit', () => {
@@ -29,7 +24,6 @@ describe('reward values mirrored from the backend', () => {
 const rewards = (overrides: Partial<Rewards> = {}): Rewards => ({
   credits: 0,
   shareRewardClaimed: false,
-  ratingRewardClaimed: false,
   ads: { remainingToday: 0, dailyCap: 0 },
   ...overrides,
 });
@@ -42,11 +36,10 @@ const deck = (lockedTotal: number, unlockedCount: number): Deck => ({
 });
 
 describe('earnOffer', () => {
-  test('a couple with nothing yet is offered the full reward for each', () => {
+  test('a couple with nothing yet is offered the full reward', () => {
     const offer = earnOffer(rewards(), deck(40, 0));
 
     expect(offer.share).toEqual({ kind: 'cards', count: 5 });
-    expect(offer.rating).toEqual({ kind: 'cards', count: 5 });
     expect(offer.unlockable).toBe(0);
   });
 
@@ -57,7 +50,6 @@ describe('earnOffer', () => {
     );
 
     expect(offer.share).toEqual({ kind: 'claimed' });
-    expect(offer.rating).toEqual({ kind: 'cards', count: 5 });
   });
 
   test('the balance shows as cards the couple can unlock now', () => {
@@ -82,8 +74,16 @@ describe('earnOffer', () => {
     const offer = earnOffer(rewards({ credits: 5 }), deck(40, 40));
 
     expect(offer.share).toEqual({ kind: 'none' });
-    expect(offer.rating).toEqual({ kind: 'none' });
     expect(offer.unlockable).toBe(0);
+  });
+
+  // Rating earns nothing (store rules forbid paying for reviews), so the offer
+  // has no slot for it to be promised through.
+  test('the offer holds no rating', () => {
+    expect(Object.keys(earnOffer(rewards(), deck(40, 0))).sort()).toEqual([
+      'share',
+      'unlockable',
+    ]);
   });
 
   test('credits become cards at the unlock cost', () => {

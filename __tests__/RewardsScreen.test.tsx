@@ -37,7 +37,6 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Rewards'>;
 const rewards: Rewards = {
   credits: 3,
   shareRewardClaimed: true,
-  ratingRewardClaimed: false,
   ads: {remainingToday: 4, dailyCap: 5},
 };
 
@@ -437,11 +436,12 @@ describe('RewardsScreen', () => {
   // 3E. D5 and D3 from the beta list: a permanent place for the two ways to earn
   // a credit, rather than only meeting them at the moment the deck runs dry.
   describe('earning more cards', () => {
-    test('offers both ways, always', async () => {
+    // Sharing only: rating earns nothing (store rules) and lives in the profile.
+    test('offers sharing, always, and no rating', async () => {
       renderRewards();
 
       expect(await screen.findByTestId('rewards-earn-share')).toBeOnTheScreen();
-      expect(screen.getByTestId('rewards-earn-rate')).toBeOnTheScreen();
+      expect(screen.queryByTestId('rewards-earn-rate')).toBeNull();
     });
 
     // The point of "permanent": the funnel shows the same two only once a couple
@@ -450,8 +450,7 @@ describe('RewardsScreen', () => {
       jest.mocked(getRewards).mockResolvedValue({
         credits: 12,
         shareRewardClaimed: false,
-        ratingRewardClaimed: false,
-        ads: {remainingToday: 5, dailyCap: 5},
+              ads: {remainingToday: 5, dailyCap: 5},
       });
       renderRewards();
 

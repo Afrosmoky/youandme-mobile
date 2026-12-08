@@ -119,6 +119,10 @@ export const pl = {
     locale: 'Język',
     save: 'Zapisz zmiany',
     logout: 'Wyloguj',
+    // Otwiera stronę oceny w sklepie. Celowo poza sekcją kart i bez żadnej
+    // nagrody ani podziękowania: płacenie za oceny łamie zasady obu sklepów,
+    // a i tak nie wiemy, czy ktoś ocenił.
+    rateApp: 'Oceń aplikację',
     watchAd: 'Obejrzyj reklamę po bonus',
     partnerName: 'Imię partnera',
     partnerNameHint: 'Imię osoby z którą grasz (opcjonalne)',
@@ -561,9 +565,8 @@ export const pl = {
   // wyłącznie profilowe.
   earn: {
     shareApp: 'Udostępnij aplikację',
-    rateApp: 'Oceń aplikację',
-    // Nagłówek stałej sekcji (3E). Liczby, ile daje polecenie i ocena, stoją pod
-    // przyciskami — przypięte testem do stałych serwera (src/domain/rewards.ts),
+    // Nagłówek stałej sekcji (3E). Liczba, ile daje polecenie, stoi pod
+    // przyciskiem — przypięte testem do stałych serwera (src/domain/rewards.ts),
     // bo serwer jeszcze ich nie wystawia.
     sectionTitle: 'Zdobądźcie więcej kart',
     // Pod przyciskiem: ile kart ta akcja doda. Tylko gdy wiemy (saldo i talia
@@ -574,7 +577,8 @@ export const pl = {
     // Droga z miejsca zdobycia do miejsca wydania; tylko przy saldzie > 0
     // i zamkniętych kartach w talii.
     unlockLink: (count: number) => `Odblokujcie karty (${count}) →`,
-    sectionBody: 'Wybierzcie jedną z opcji, żeby odblokować kolejne karty.',
+    sectionBody:
+      'Udostępnijcie aplikację bliskim, żeby odblokować kolejne karty.',
   },
 
   // P5 share. Copy is a neutral placeholder pending Wiktoria's sign-off (#36) —
@@ -586,15 +590,7 @@ export const pl = {
     thanksToast: 'Dzięki, że dzielisz się aplikacją!',
   },
 
-  // P6 rating. Same placeholder rules as `share` above: neutral, no card
-  // promise. Deliberately says nothing about the review itself — the native
-  // prompt may never appear and we never learn whether the user rated, so the
-  // toast can only thank for the gesture.
-  rating: {
-    thanksToast: 'Dzięki, że nas wspierasz!',
-  },
-
-  // P6 rewarded ads. Same placeholder rules as `share` and `rating` above:
+  // P6 rewarded ads. Same placeholder rules as `share` above:
   // neutral, no card promise. `capReached` deliberately says nothing about how
   // many are left — the cap is a server-side rule, not a promise to the user.
   ads: {

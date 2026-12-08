@@ -442,7 +442,9 @@ export function mapRawDeck(raw: z.infer<typeof rawDeckSchema>): Deck {
 export const rawRewardsSchema = z.object({
   credits: z.number(),
   share_reward_claimed: z.boolean(),
-  rating_reward_claimed: z.boolean(),
+  // rating_reward_claimed is deliberately absent. Rating earns nothing any more
+  // (store rules forbid paying for reviews), and z.object strips unknown keys,
+  // so a response that still carries the field parses exactly like one without.
   ads: z.object({
     remaining_today: z.number(),
     daily_cap: z.number(),
@@ -451,11 +453,9 @@ export const rawRewardsSchema = z.object({
 
 export type Rewards = {
   credits: number;
-  // P7 exposes these for the first time, but the share and rating buttons stay
-  // visible regardless: share keeps its viral value after the reward is taken,
-  // and the claimed-state styling waits for the style guide (#36).
+  // P7 exposes this for the first time, but the share button stays visible
+  // regardless: share keeps its viral value after the reward is taken.
   shareRewardClaimed: boolean;
-  ratingRewardClaimed: boolean;
   ads: {
     remainingToday: number;
     dailyCap: number;
@@ -466,7 +466,6 @@ export function mapRawRewards(raw: z.infer<typeof rawRewardsSchema>): Rewards {
   return {
     credits: raw.credits,
     shareRewardClaimed: raw.share_reward_claimed,
-    ratingRewardClaimed: raw.rating_reward_claimed,
     ads: {
       remainingToday: raw.ads.remaining_today,
       dailyCap: raw.ads.daily_cap,

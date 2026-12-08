@@ -11,12 +11,9 @@ import type { Deck, Rewards } from './types';
 //
 //   SHARE_REWARD_CREDITS  app/Modules/Rewards/Actions/ClaimShareRewardAction.php
 //                         ClaimShareRewardAction::SHARE_REWARD_CREDITS
-//   RATING_REWARD_CREDITS app/Modules/Rewards/Actions/ClaimRatingRewardAction.php
-//                         ClaimRatingRewardAction::RATING_REWARD_CREDITS
 //   UNLOCK_COST           app/Http/Controllers/Api/V1/QuestionUnlockController.php
 //                         QuestionUnlockController::UNLOCK_COST
 export const SHARE_REWARD_CREDITS = 5;
-export const RATING_REWARD_CREDITS = 5;
 export const UNLOCK_COST = 1;
 
 /** Credits as the couple sees them: cards they can unlock. */
@@ -44,7 +41,6 @@ export type EarnGain =
 
 export type EarnOffer = {
   share: EarnGain;
-  rating: EarnGain;
   // Cards the couple can unlock right now: what they hold, capped by what is
   // left to unlock. Zero hides the way to the deck.
   unlockable: number;
@@ -73,7 +69,6 @@ export function earnOffer(rewards: Rewards, deck: Deck): EarnOffer {
 
   return {
     share: gain(rewards.shareRewardClaimed, SHARE_REWARD_CREDITS),
-    rating: gain(rewards.ratingRewardClaimed, RATING_REWARD_CREDITS),
     unlockable: Math.min(held, remaining),
   };
 }

@@ -1,9 +1,7 @@
 import { useCallback } from 'react';
 import { Alert, Share } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
-import * as StoreReview from 'react-native-store-review';
 import { claimShareReward } from '../api/share';
-import { claimRatingReward } from '../api/rating';
 import { pl } from '../i18n/pl';
 import { queryKeys } from './queryKeys';
 
@@ -18,10 +16,13 @@ const SHARE_URL = 'https://jaity.app';
  * Telling somebody about the app, and being thanked for it.
  *
  * Lifted out of ProfileScreen unchanged. It moved because 3D points the
- * deck-exhaustion funnel at the same two rewards: when a couple runs out of
- * cards, "tell a friend" and "rate us" are the two things they can do that
- * actually give them more, and both existed since P5 and P6 with no way in from
- * that moment. Two call sites means it stops being a screen's private function.
+ * deck-exhaustion funnel at this reward: when a couple runs out of cards,
+ * "tell a friend" is a thing they can do that actually gives them more. Several
+ * call sites means it stops being a screen's private function.
+ *
+ * Rating used to sit next to it with a reward of its own. That reward is gone
+ * (store rules forbid paying for reviews) and rating now lives in the profile
+ * only, as a plain link to the store page: src/config/store.ts.
  */
 export function useShareApp() {
   const queryClient = useQueryClient();
@@ -45,39 +46,6 @@ export function useShareApp() {
     } catch {
       // Share sheet failed to open, or the claim call failed — nothing to
       // recover here; the reward is idempotent and server-owned.
-    }
-  }, [queryClient]);
-}
-
-/**
- * Asking for a store review, and being thanked for asking.
- *
- * Also lifted unchanged, for the same reason.
- */
-export function useRateApp() {
-  const queryClient = useQueryClient();
-  // Unlike the share above, the claim is unconditional: In-App Review has no
-  // callback, so there is no signal saying whether the prompt appeared or
-  // whether the user rated. We reward the gesture of asking, which is why the
-  // two steps sit in separate try blocks — a throwing requestReview() must not
-  // skip the claim.
-  //
-  // Note: Apple and Google both discourage triggering the review flow from a
-  // button (it is meant to fire at a natural moment in the journey), so the
-  // prompt will often silently not show. The grant works either way.
-  return useCallback(async () => {
-    try {
-      StoreReview.requestReview();
-    } catch {
-      // Native module missing, or no foreground scene to present in.
-    }
-    try {
-      await claimRatingReward();
-      // As above: the review prompt never leaves the app, so nothing else would.
-      queryClient.invalidateQueries({ queryKey: queryKeys.rewards });
-      Alert.alert(pl.appTitle, pl.rating.thanksToast);
-    } catch {
-      // Best-effort and idempotent server-side; nothing local to correct.
     }
   }, [queryClient]);
 }

@@ -17,7 +17,6 @@ describe('getRewards', () => {
       res({
         credits: 3,
         share_reward_claimed: true,
-        rating_reward_claimed: false,
         ads: { remaining_today: 4, daily_cap: 5 },
       }),
     );
@@ -28,7 +27,6 @@ describe('getRewards', () => {
     expect(rewards).toEqual({
       credits: 3,
       shareRewardClaimed: true,
-      ratingRewardClaimed: false,
       ads: { remainingToday: 4, dailyCap: 5 },
     });
   });
@@ -38,7 +36,6 @@ describe('getRewards', () => {
       res({
         credits: 0,
         share_reward_claimed: false,
-        rating_reward_claimed: false,
         ads: { remaining_today: 0, daily_cap: 5 },
       }),
     );
@@ -47,5 +44,28 @@ describe('getRewards', () => {
 
     expect(rewards.credits).toBe(0);
     expect(rewards.ads.remainingToday).toBe(0);
+  });
+
+  // The backend drops rating_reward_claimed in parallel with this client. A
+  // response from either side of that change must parse, and the field must
+  // not reach the app whichever it is.
+  test.each([
+    ['still carries rating_reward_claimed', { rating_reward_claimed: true }],
+    ['no longer carries it', {}],
+  ])('a response that %s parses the same', async (_label, extra) => {
+    jest.mocked(apiClient.get).mockResolvedValue(
+      res({
+        credits: 2,
+        share_reward_claimed: false,
+        ads: { remaining_today: 1, daily_cap: 5 },
+        ...extra,
+      }),
+    );
+
+    expect(await getRewards()).toEqual({
+      credits: 2,
+      shareRewardClaimed: false,
+      ads: { remainingToday: 1, dailyCap: 5 },
+    });
   });
 });

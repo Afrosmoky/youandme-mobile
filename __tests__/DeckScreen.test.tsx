@@ -40,7 +40,6 @@ const deck: Deck = {
 const rewards: Rewards = {
   credits: 2,
   shareRewardClaimed: false,
-  ratingRewardClaimed: false,
   ads: {remainingToday: 5, dailyCap: 5},
 };
 

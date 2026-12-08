@@ -10,7 +10,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { OutlineButton } from './OutlineButton';
-import { useShareApp, useRateApp } from '../queries/useShareApp';
+import { useShareApp } from '../queries/useShareApp';
 import { useRewards } from '../queries/useRewards';
 import { useDeck } from '../queries/useDeck';
 import { EarnGain, earnOffer } from '../domain/rewards';
@@ -19,12 +19,11 @@ import { Theme, useTheme } from '../theme';
 import { pl } from '../i18n/pl';
 
 type Props = {
-  // Each action is `${testID}-share` and `${testID}-rate`, so a call site keeps
-  // whatever ids its tests already use. What they give is `${testID}-share-gain`
-  // and `${testID}-rate-gain`; the way to the deck `${testID}-unlock`.
+  // The action is `${testID}-share`, so a call site keeps whatever ids its
+  // tests already use. What it gives is `${testID}-share-gain`; the way to the
+  // deck `${testID}-unlock`.
   testID: string;
-  // Positions the pair. The gap BETWEEN them belongs to this component; the gap
-  // above them belongs to whatever it sits under.
+  // Positions the block. The gap above it belongs to whatever it sits under.
   style?: StyleProp<ViewStyle>;
   // Off where the screen already points at the deck itself (the exhaustion
   // panel's own "Odblokujcie więcej"), so the same way in is not offered twice.
@@ -32,21 +31,23 @@ type Props = {
 };
 
 /**
- * The two things a couple can do to earn more cards, in the one shape they have
- * everywhere.
+ * The way a couple earns more cards, in the one shape it has everywhere.
  *
- * Four screens offer them: the profile, the deck-exhaustion funnel, the rewards
- * screen and the game summary. They were the same two buttons with the same
- * labels calling the same handlers in each — which is how two of them end up
- * drifting into being "a different way to do the same thing" the first time one
- * is touched.
+ * Four screens offer it: the profile, the deck-exhaustion funnel, the rewards
+ * screen and the game summary. It was the same button with the same label
+ * calling the same handler in each — which is how one of them ends up drifting
+ * into being "a different way to do the same thing" the first time it is
+ * touched.
  *
- * The hooks live inside rather than being passed in, because there is no version
- * of this where a caller wants different behaviour: sharing claims its reward
- * when a target is picked, rating claims for the gesture of asking, and both are
- * idempotent server-side.
+ * The hook lives inside rather than being passed in, because there is no
+ * version of this where a caller wants different behaviour: sharing claims its
+ * reward when a target is picked, idempotent server-side.
  *
- * Under each button, what it gives ("+5 kart"), or that it was taken; under both,
+ * Rating the app is deliberately NOT here, not even without a number: next to
+ * "+5 kart" it would read as paid for, and rewarding reviews breaks both store
+ * rules. It lives in the profile alone (src/config/store.ts).
+ *
+ * Under the button, what it gives ("+5 kart"), or that it was taken; under it,
  * the way from here to the deck where the cards are actually unlocked. Earning
  * without that way was the gap: a couple gained the right to five cards on the
  * summary and, playing again, met none of them, because a card only opens on
@@ -62,7 +63,6 @@ export function EarnCreditsActions({ testID, style, unlockLink = true }: Props) 
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const shareApp = useShareApp();
-  const rateApp = useRateApp();
   const { data: rewards } = useRewards();
   const { data: deck } = useDeck();
 
@@ -87,13 +87,6 @@ export function EarnCreditsActions({ testID, style, unlockLink = true }: Props) 
         onPress={shareApp}
       />
       {gainLine(offer?.share, `${testID}-share-gain`)}
-      <OutlineButton
-        testID={`${testID}-rate`}
-        title={pl.earn.rateApp}
-        onPress={rateApp}
-        style={styles.second}
-      />
-      {gainLine(offer?.rating, `${testID}-rate-gain`)}
 
       {/* navigate with `pop`: back to the deck where one is already on the
           stack (the rewards screen sits on top of it), pushed on top where
@@ -119,9 +112,6 @@ export function EarnCreditsActions({ testID, style, unlockLink = true }: Props) 
 const createStyles = (theme: Theme) => {
   const { colors, typography, spacing } = theme;
   return StyleSheet.create({
-    second: {
-      marginTop: spacing.md,
-    },
     gain: {
       fontFamily: typography.family.body,
       fontSize: typography.size.bodySm,
